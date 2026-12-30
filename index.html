@@ -1,11 +1,209 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>仮 何かする</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>★書き初め掲示板★</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 12px 10px 40px; color: #fff; background-color: #000040;
+  background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#ff0 1px, transparent 1.5px), radial-gradient(#0ff 1px, transparent 1.5px);
+  background-size: 90px 90px, 130px 130px, 70px 70px;
+  background-position: 10px 20px, 60px 80px, 40px 5px;
+  font-family: "MS PGothic", "MS Pゴシック", Osaka, "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 16px; line-height: 1.5;
+}
+main { max-width: 640px; margin: 0 auto; }
+.center { text-align: center; }
+h1 { margin: 6px 0 10px; text-align: center; font-size: clamp(30px, 9vw, 60px); line-height: 1.2; }
+.wordart {
+  display: inline-block; font-weight: 900; font-style: italic; transform: skewY(-3deg);
+  background: linear-gradient(#f00, #ff8000 25%, #ff0 45%, #0c0 65%, #08f 85%, #c0f);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(1px 1px 0 #fff) drop-shadow(3px 3px 0 #555);
+}
+.marquee { overflow: hidden; white-space: nowrap; background: #000; color: #0f0; border: 3px ridge #c0c0c0; padding: 5px 0; }
+.marquee span { display: inline-block; padding-left: 100%; animation: scroll 16s linear infinite; }
+hr { height: 6px; border: 0; margin: 16px 0; background: linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, magenta); }
+.count { font-family: "Courier New", monospace; font-weight: bold; color: #0f0; background: #000; padding: 1px 6px; letter-spacing: 3px; }
+.blink { color: #ff0; font-weight: bold; animation: blink 1.2s steps(1) infinite; }
+form { background: #ffffd0; color: #000; border: 4px ridge #f0f; padding: 10px; }
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; }
+.row > label, .row > .label { flex: 0 0 5em; font-weight: bold; color: #006600; }
+input[type=text], textarea { flex: 1 1 200px; min-width: 0; font: inherit; padding: 6px; color: #000; background: #fff; border: 2px inset #ccc; border-radius: 0; }
+.colors label { display: inline-flex; align-items: center; min-height: 36px; margin-right: 8px; font-size: 20px; }
+button { font: inherit; min-height: 44px; padding: 4px 18px; color: #000; background: #c0c0c0; border: 3px outset #fff; border-radius: 0; cursor: pointer; }
+button:active { border-style: inset; }
+.post { background: #fff; color: #000; border: 4px ridge #f0f; margin: 0 0 14px; }
+.head { background: #ff69b4; padding: 5px 8px; overflow-wrap: anywhere; }
+.title { color: #000080; font-weight: bold; }
+.name { color: #000; font-weight: bold; }
+.date { font-size: 13px; }
+.body { margin: 0; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* スライド: 書き込みが1件ずつ流れる */
+.window { background: #c0c0c0; border: 3px outset #fff; padding: 3px; }
+.titlebar { display: flex; justify-content: space-between; background: #000080; color: #fff; font-weight: bold; font-size: 14px; padding: 4px 6px; }
+.stage { background: #000; border: 3px inset #fff; overflow: hidden; container-type: inline-size; }
+.slide { position: relative; display: flex; flex-direction: column; aspect-ratio: 4 / 3; padding: 4cqw 5cqw; color: #fff; overflow: hidden; }
+.bg0 { background: linear-gradient(#000060, #0040ff); }
+.bg1 { background: linear-gradient(135deg, #800080, #ff0060 50%, #d06000); }
+.bg2 { background: radial-gradient(circle at 70% 70%, #008070, #003828 75%); }
+.slide h2 { flex: none; margin: 0 0 2cqw; text-align: center; font-size: 8.4cqw; line-height: 1.25; overflow-wrap: anywhere; }
+.slide h2 .wordart { animation: fly .7s .3s backwards; }
+.slide svg { position: absolute; right: 4cqw; bottom: 12cqw; width: 24cqw; height: 24cqw; animation: spinin .9s 1s backwards; }
+.slide.long h2 { font-size: 5.4cqw; }
+.slide p { flex: 1; min-height: 0; margin: 0 27cqw 0 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 5.4cqw; font-weight: bold; text-shadow: .4cqw .4cqw 0 #000; animation: flyleft .6s .8s backwards; }
+.slide p.long { font-size: 4.2cqw; }
+.meta { flex: none; margin-top: 1.5cqw; padding-top: 1cqw; border-top: 3px double #ff0; color: #ff0; font-size: max(11px, 2.8cqw); overflow-wrap: anywhere; }
+.fx0 { animation: zoom .8s; } .fx1 { animation: wipe .7s; } .fx2 { animation: blind .8s steps(8); }
+.controls { display: flex; justify-content: center; gap: 6px; padding: 8px 2px 6px; }
+.controls button { padding: 4px 10px; }
+@keyframes fly { from { transform: translateX(100cqw) skewY(-3deg); } }
+@keyframes spinin { from { transform: rotate(-720deg) scale(0); } }
+.hp { position: absolute; left: -9999px; }
+@keyframes flyleft { from { transform: translateX(-100cqw); } }
+@keyframes zoom { from { transform: scale(0) rotate(360deg); } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes blind { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes scroll { to { transform: translateX(-100%); } }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+  .marquee { white-space: normal; }
+  .marquee span { padding: 0 8px; }
+}
+</style>
 </head>
 <body>
-  仮 何かする
+<main>
+  <h1><span class="wordart">書き初め掲示板</span></h1>
+  <div class="marquee"><span>☆★☆ ようこそ!! 書き初め掲示板へ ☆★☆ 足あとを残していってネ ☆★☆</span></div>
+  <p class="center">あなたの訪問は <span class="count" id="count">00001</span> 回目です</p>
+  <section class="window" aria-label="書き込みスライド">
+    <div class="titlebar"><span>みんなの書き込み</span><span id="pos"></span></div>
+    <div class="stage" id="stage"></div>
+    <div class="controls"><button id="prev">◀ 前へ</button><button id="auto"></button><button id="next">次へ ▶</button></div>
+  </section>
+  <hr>
+  <form id="form">
+    <div class="row"><label for="name">おなまえ</label><input type="text" id="name" maxlength="20" placeholder="名無しさん"></div>
+    <div class="row"><label for="title">題名</label><input type="text" id="title" maxlength="40" placeholder="無題"></div>
+    <div class="row"><label for="text">本文</label><textarea id="text" rows="4" maxlength="500" required></textarea></div>
+    <div class="row"><span class="label">文字色</span><span class="colors" id="colors"></span></div>
+    <div class="center"><button>投稿する</button> <button type="reset">リセット</button></div>
+    <div class="hp" aria-hidden="true"><input id="url" tabindex="-1" autocomplete="off"></div>
+    <p class="center" id="status" role="status"></p>
+  </form>
+  <hr>
+  <p class="center blink">▼ 新しい書き込みが上です ▼</p>
+  <div id="posts"></div>
+  <hr>
+  <p class="center"><small>荒らし・宣伝は お断りします<br>推奨環境: 800×600</small></p>
+</main>
+<script>
+// 管理人の書き込み(全員に見えます)
+const fixed = [
+  { name: "管理人", title: "掲示板つくりました", text: "仮 何かする", color: "#000000", date: "2026/12/30" },
+];
+const COLORS = ["#000000", "#cc0000", "#0000cc", "#007700", "#cc0099"];
+// Apps ScriptのウェブアプリURL。空の間は この端末にだけ保存する お試しモード
+const API = "https://script.google.com/macros/s/AKfycbxe9cWwmXydQMqrnyoCXCrxfZdgjn_ZCRv4ogtE1zVZ2zWlxom9eSzpSiRtRcGE7dcnWw/exec";
+const ARTS = [
+  '<ellipse cx="50" cy="66" rx="36" ry="17" fill="#fff" stroke="#000" stroke-width="2"/><ellipse cx="50" cy="44" rx="25" ry="14" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="50" cy="23" r="12" fill="#ff8c00" stroke="#000" stroke-width="2"/><path d="M50 12q8-10 18-6q-6 9-18 6z" fill="#0a0" stroke="#000" stroke-width="2"/><path d="M12 80h76l-8 16H20z" fill="#d9a05b" stroke="#000" stroke-width="2"/>',
+  '<g transform="rotate(35 50 50)" stroke="#000" stroke-width="2"><rect x="44" y="0" width="12" height="56" fill="#c60"/><rect x="42" y="54" width="16" height="8" fill="#fd0"/><path d="M42 62h16q4 16-8 34q-12-18-8-34z" fill="#111" stroke="#fff"/></g>',
+  '<path d="M50 4L96 50L50 96L4 50z" fill="#fd0" stroke="#000" stroke-width="4"/><circle cx="55" cy="28" r="7"/><path d="M53 38L40 56L52 64L46 80M40 56L30 76M50 42L66 54M34 44L72 60" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/><path d="M62 78q10-18 20-20l-4 20z"/>',
+];
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+let remote = [];
+const load = () => {
+  if (API) return remote;
+  try { return JSON.parse(localStorage.getItem("posts")) || []; } catch { return []; } };
+
+let all = [], now = 0, timer = null;
+
+function render() {
+  all = [...fixed, ...load()];
+  $("posts").replaceChildren(...all.map((p, i) => {
+    const box = el("article", "post", ""), head = el("div", "head", `[${i + 1}] `);
+    head.append(el("span", "title", p.title), " 投稿者: ", el("span", "name", p.name), " ", el("span", "date", p.date));
+    const body = el("p", "body", p.text);
+    body.style.color = COLORS.includes(p.color) ? p.color : COLORS[0];
+    box.append(head, body);
+    return box;
+  }).reverse());
+}
+function show(i) {
+  now = (i + all.length) % all.length;
+  const p = all[now], long = p.text.length > 60 || p.text.split("\n").length > 4;
+  const slide = el("article", `slide bg${now % 3} fx${now % 3}${p.title.length > 14 ? " long" : ""}`, "");
+  const h = el("h2", "", ""); h.append(el("span", "wordart", p.title));
+  slide.append(h, el("p", long ? "long" : "", p.text), el("div", "meta", `[${now + 1}] 投稿者: ${p.name} ${p.date}`));
+  slide.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 100" aria-hidden="true">${ARTS[now % 3]}</svg>`);
+  $("stage").replaceChildren(slide);
+  $("pos").textContent = `${now + 1} / ${all.length}`;
+}
+function setAuto(on) {
+  clearInterval(timer);
+  timer = on ? setInterval(() => show(now - 1), 7000) : null;
+  $("auto").textContent = on ? "■ 停止" : "● 自動";
+}
+$("prev").onclick = () => { setAuto(false); show(now + 1); };
+$("next").onclick = () => { setAuto(false); show(now - 1); };
+$("auto").onclick = () => setAuto(!timer);
+COLORS.forEach((c, i) => {
+  const l = document.createElement("label"), r = document.createElement("input");
+  r.type = "radio"; r.name = "color"; r.value = c; r.defaultChecked = i === 0;
+  r.setAttribute("aria-label", ["黒", "赤", "青", "緑", "ピンク"][i]);
+  l.style.color = c; l.append(r, "■"); $("colors").append(l);
+});
+async function call(options) {
+  const r = await fetch(API, options), j = await r.json();
+  if (!j.ok) throw new Error(j.error || "エラー");
+  remote = j.posts;
+}
+async function refresh() {
+  if (!API || document.hidden) return;
+  const before = all.length;
+  try { await call(); } catch { if (!remote.length) $("status").textContent = "書き込みを 読み込めませんでした"; return; }
+  if (remote.length + fixed.length !== before) { render(); show(all.length - 1); }
+}
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("text").value.trim();
+  if (!text) return;
+  const d = new Date(), z = n => String(n).padStart(2, "0");
+  const post = {
+    name: $("name").value.trim() || "名無しさん", title: $("title").value.trim() || "無題", text,
+    color: new FormData($("form")).get("color"),
+    date: `${d.getFullYear()}/${z(d.getMonth() + 1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`,
+  };
+  const button = $("form").querySelector("button");
+  button.disabled = true; $("status").textContent = "送信中...";
+  try {
+    if (API) await call({ method: "POST", body: JSON.stringify({ ...post, url: $("url").value }) });
+    else localStorage.setItem("posts", JSON.stringify([...load(), post]));
+    $("status").textContent = "投稿しました!!";
+  } catch (err) { $("status").textContent = "投稿できませんでした: " + err.message; return; }
+  finally { button.disabled = false; }
+  $("title").value = $("text").value = "";
+  render();
+  setAuto(false);
+  show(all.length - 1);
+  $("stage").scrollIntoView({ block: "center" });
+};
+try {
+  const c = Number(localStorage.getItem("visits") || 0) + 1;
+  localStorage.setItem("visits", c);
+  $("count").textContent = String(c).padStart(5, "0");
+} catch {}
+if (!API) $("status").textContent = "※試作中: 書き込みは この端末にだけ 保存されます";
+render();
+refresh();
+setInterval(refresh, 30000);
+show(all.length - 1);
+setAuto(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+</script>
 </body>
 </html>
