@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>★書き初め掲示板★</title>
+<title>snoji掲示板</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -68,8 +68,35 @@ button:active { border-style: inset; }
 @keyframes blind { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 @keyframes scroll { to { transform: translateX(-100%); } }
 @keyframes blink { 50% { opacity: 0; } }
+/* ギラギラ */
+.post:nth-child(3n+1) .head { background: #ffff00; }
+.post:nth-child(3n+2) .head { background: #00ff00; }
+html { background: #000040; }
+body { position: relative; overflow-x: hidden; background-color: transparent; animation: stars 12s linear infinite; }
+body::before {
+  content: ""; position: fixed; z-index: -1; left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax;
+  background: repeating-conic-gradient(#ff0000 0 10deg, #30006a 0 20deg, #ffff00 0 30deg, #30006a 0 40deg, #0000ff 0 50deg, #30006a 0 60deg);
+  opacity: .55; animation: spin 40s linear infinite;
+}
+h1 .wordart {
+  background-image: linear-gradient(100deg, #ff0040, #ffd700, #fff, #ffd700, #00ff80, #00c8ff, #fff, #ff00e0, #ff0040); background-size: 300% 100%;
+  filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 8px #ff0) drop-shadow(0 0 16px #f0f);
+  animation: shine 5s linear infinite;
+}
+h1::before, h1::after { content: "✦"; color: #ffd700; text-shadow: 0 0 10px #fff; display: inline-block; animation: twinkle 1.6s ease-in-out infinite; }
+h1::after { animation-delay: .8s; }
+.window, form, .post { border: 6px solid; border-image: linear-gradient(120deg, #b8860b, #fff8c0, #ffd700, #8a6000, #fff8c0, #ffd700) 1; box-shadow: 0 0 14px #ffd700, 0 0 30px #ff00c8; }
+.titlebar { background: linear-gradient(90deg, #a00060, #5000c0, #0050c0); }
+.marquee { border-color: #ffd700; text-shadow: 0 0 8px #0f0; }
+hr { height: 8px; background-size: 200% 100%; background-image: linear-gradient(90deg, red, orange, yellow, lime, cyan, blue, magenta, red); box-shadow: 0 0 12px #fff; animation: shine 4s linear infinite; }
+main > p { background: rgba(0, 0, 40, .8); padding: 6px; }
+button { background: linear-gradient(#fffbd0, #ffd700 45%, #c89000); border-color: #fff3a0; font-weight: bold; }
+@keyframes stars { to { background-position: 100px 200px, 190px 340px, 110px 145px; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shine { to { background-position: -300% 0; } }
+@keyframes twinkle { 50% { transform: scale(.3) rotate(90deg); } }
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; }
+  *, *::before, *::after { animation: none !important; }
   .marquee { white-space: normal; }
   .marquee span { padding: 0 8px; }
 }
@@ -77,35 +104,52 @@ button:active { border-style: inset; }
 </head>
 <body>
 <main>
-  <h1><span class="wordart">書き初め掲示板</span></h1>
-  <div class="marquee"><span>☆★☆ ようこそ!! 書き初め掲示板へ ☆★☆ 足あとを残していってネ ☆★☆</span></div>
-  <p class="center">あなたの訪問は <span class="count" id="count">00001</span> 回目です</p>
+  <h1><span class="wordart" data-t="見出し"></span></h1>
+  <div class="marquee"><span data-t="流れる文字"></span></div>
+  <p class="center"><span data-t="訪問の前"></span> <span class="count" id="count">00001</span> <span data-t="訪問の後"></span></p>
   <section class="window" aria-label="書き込みスライド">
-    <div class="titlebar"><span>みんなの書き込み</span><span id="pos"></span></div>
+    <div class="titlebar"><span data-t="スライドの題"></span><span id="pos"></span></div>
     <div class="stage" id="stage"></div>
     <div class="controls"><button id="prev">◀ 前へ</button><button id="auto"></button><button id="next">次へ ▶</button></div>
   </section>
   <hr>
   <form id="form">
-    <div class="row"><label for="name">おなまえ</label><input type="text" id="name" maxlength="20" placeholder="名無しさん"></div>
-    <div class="row"><label for="title">題名</label><input type="text" id="title" maxlength="40" placeholder="無題"></div>
+    <div class="row"><label for="name">おなまえ</label><input type="text" id="name" maxlength="20"></div>
+    <div class="row"><label for="title">題名</label><input type="text" id="title" maxlength="40"></div>
     <div class="row"><label for="text">本文</label><textarea id="text" rows="4" maxlength="500" required></textarea></div>
     <div class="row"><span class="label">文字色</span><span class="colors" id="colors"></span></div>
-    <div class="center"><button>投稿する</button> <button type="reset">リセット</button></div>
+    <div class="center"><button data-t="投稿ボタン"></button> <button type="reset">リセット</button></div>
     <div class="hp" aria-hidden="true"><input id="url" tabindex="-1" autocomplete="off"></div>
     <p class="center" id="status" role="status"></p>
   </form>
   <hr>
-  <p class="center blink">▼ 新しい書き込みが上です ▼</p>
+  <p class="center blink"><span data-t="一覧の見出し"></span></p>
   <div id="posts"></div>
   <hr>
-  <p class="center"><small>荒らし・宣伝は お断りします<br>推奨環境: 800×600</small></p>
+  <p class="center"><small><span data-t="下の文字1"></span><br><span data-t="下の文字2"></span></small></p>
 </main>
 <script>
-// 管理人の書き込み(全員に見えます)
+// ===== 文字の設定はここだけ =====
+const TEXT = {
+  タブ名: "snoji掲示板",
+  見出し: "snoji掲示板",
+  流れる文字: "☆★☆ ようこそ!! snoji掲示板へ ☆★☆ 足あとを残していってネ ☆★☆",
+  訪問の前: "あなたの訪問は",
+  訪問の後: "回目です",
+  スライドの題: "みんなの書き込み",
+  投稿ボタン: "投稿する",
+  投稿できた時: "投稿しました!!",
+  一覧の見出し: "▼ 新しい書き込みが上です ▼",
+  下の文字1: "荒らし・宣伝は お断りします",
+  下の文字2: "推奨環境: 800×600",
+};
+// いつも表示される 最初の書き込み (改行は \n)
 const fixed = [
   { name: "管理人", title: "掲示板つくりました", text: "仮 何かする", color: "#000000", date: "2026/12/30" },
 ];
+// ===== 設定ここまで =====
+document.title = TEXT.タブ名;
+document.querySelectorAll("[data-t]").forEach(e => { e.textContent = TEXT[e.dataset.t]; });
 const COLORS = ["#000000", "#cc0000", "#0000cc", "#007700", "#cc0099"];
 // Apps ScriptのウェブアプリURL。空の間は この端末にだけ保存する お試しモード
 const API = "https://script.google.com/macros/s/AKfycbxe9cWwmXydQMqrnyoCXCrxfZdgjn_ZCRv4ogtE1zVZ2zWlxom9eSzpSiRtRcGE7dcnWw/exec";
@@ -117,6 +161,7 @@ const ARTS = [
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
 let remote = [];
+$("name").placeholder = "名無しさん"; $("title").placeholder = "無題";
 const load = () => {
   if (API) return remote;
   try { return JSON.parse(localStorage.getItem("posts")) || []; } catch { return []; } };
@@ -184,7 +229,7 @@ $("form").onsubmit = async e => {
   try {
     if (API) await call({ method: "POST", body: JSON.stringify({ ...post, url: $("url").value }) });
     else localStorage.setItem("posts", JSON.stringify([...load(), post]));
-    $("status").textContent = "投稿しました!!";
+    $("status").textContent = TEXT.投稿できた時;
   } catch (err) { $("status").textContent = "投稿できませんでした: " + err.message; return; }
   finally { button.disabled = false; }
   $("title").value = $("text").value = "";
