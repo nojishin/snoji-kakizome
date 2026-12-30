@@ -106,7 +106,7 @@ button { background: linear-gradient(#fffbd0, #ffd700 45%, #c89000); border-colo
 <main>
   <h1><span class="wordart" data-t="見出し"></span></h1>
   <div class="marquee"><span data-t="流れる文字"></span></div>
-  <p class="center"><span data-t="訪問の前"></span> <span class="count" id="count">00001</span> <span data-t="訪問の後"></span></p>
+  <p class="center"><span data-t="訪問の前"></span> <span class="count" id="count">-----</span> <span data-t="訪問の後"></span></p>
   <section class="window" aria-label="書き込みスライド">
     <div class="titlebar"><span data-t="スライドの題"></span><span id="pos"></span></div>
     <div class="stage" id="stage"></div>
@@ -134,8 +134,8 @@ const TEXT = {
   タブ名: "snoji掲示板",
   見出し: "snoji掲示板",
   流れる文字: "☆★☆ ようこそ!! snoji掲示板へ ☆★☆ 足あとを残していってネ ☆★☆",
-  訪問の前: "あなたの訪問は",
-  訪問の後: "回目です",
+  訪問の前: "みんなの訪問は 合計",
+  訪問の後: "回です",
   スライドの題: "みんなの書き込み",
   投稿ボタン: "投稿する",
   投稿できた時: "投稿しました!!",
@@ -152,7 +152,7 @@ document.title = TEXT.タブ名;
 document.querySelectorAll("[data-t]").forEach(e => { e.textContent = TEXT[e.dataset.t]; });
 const COLORS = ["#000000", "#cc0000", "#0000cc", "#007700", "#cc0099"];
 // Apps ScriptのウェブアプリURL。空の間は この端末にだけ保存する お試しモード
-const API = "https://script.google.com/macros/s/AKfycbxe9cWwmXydQMqrnyoCXCrxfZdgjn_ZCRv4ogtE1zVZ2zWlxom9eSzpSiRtRcGE7dcnWw/exec";
+const API = "https://script.google.com/macros/s/AKfycbx0KI23i5N6nMmYs7rBIOhCciulSLUAK0GDjn0XraFHirFFbfO9p147egyHmI_mT1r54Q/exec";
 const ARTS = [
   '<ellipse cx="50" cy="66" rx="36" ry="17" fill="#fff" stroke="#000" stroke-width="2"/><ellipse cx="50" cy="44" rx="25" ry="14" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="50" cy="23" r="12" fill="#ff8c00" stroke="#000" stroke-width="2"/><path d="M50 12q8-10 18-6q-6 9-18 6z" fill="#0a0" stroke="#000" stroke-width="2"/><path d="M12 80h76l-8 16H20z" fill="#d9a05b" stroke="#000" stroke-width="2"/>',
   '<g transform="rotate(35 50 50)" stroke="#000" stroke-width="2"><rect x="44" y="0" width="12" height="56" fill="#c60"/><rect x="42" y="54" width="16" height="8" fill="#fd0"/><path d="M42 62h16q4 16-8 34q-12-18-8-34z" fill="#111" stroke="#fff"/></g>',
@@ -203,15 +203,16 @@ COLORS.forEach((c, i) => {
   r.setAttribute("aria-label", ["黒", "赤", "青", "緑", "ピンク"][i]);
   l.style.color = c; l.append(r, "■"); $("colors").append(l);
 });
-async function call(options) {
-  const r = await fetch(API, options), j = await r.json();
+async function call(options, query = "") {
+  const r = await fetch(API + query, options), j = await r.json();
   if (!j.ok) throw new Error(j.error || "エラー");
   remote = j.posts;
+  if (j.visits) $("count").textContent = String(j.visits).padStart(5, "0");
 }
-async function refresh() {
+async function refresh(query = "") {
   if (!API || document.hidden) return;
   const before = all.length;
-  try { await call(); } catch { if (!remote.length) $("status").textContent = "書き込みを 読み込めませんでした"; return; }
+  try { await call(undefined, query); } catch { if (!remote.length) $("status").textContent = "書き込みを 読み込めませんでした"; return; }
   if (remote.length + fixed.length !== before) { render(); show(all.length - 1); }
 }
 $("form").onsubmit = async e => {
@@ -238,15 +239,10 @@ $("form").onsubmit = async e => {
   show(all.length - 1);
   $("stage").scrollIntoView({ block: "center" });
 };
-try {
-  const c = Number(localStorage.getItem("visits") || 0) + 1;
-  localStorage.setItem("visits", c);
-  $("count").textContent = String(c).padStart(5, "0");
-} catch {}
 if (!API) $("status").textContent = "※試作中: 書き込みは この端末にだけ 保存されます";
 render();
-refresh();
-setInterval(refresh, 30000);
+refresh("?visit=1"); // 開いた時だけ訪問を1回数える
+setInterval(() => refresh(), 30000);
 show(all.length - 1);
 setAuto(!matchMedia("(prefers-reduced-motion: reduce)").matches);
 </script>
